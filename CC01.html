@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICCT COLLEGES - Premium Student Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary-blue: #002347;
+    --icct-red: #d10000;
+    --gold: #ffcc00;
+    --bg-gray: #e5e7eb; 
+    --sidebar-gray: #f3f4f6;
+  }
+
+  body { font-family: 'Poppins', sans-serif; background-color: var(--bg-gray); margin: 0; padding: 0; color: #333; overflow-x: hidden; }
+
+  header {
+    background: white; border-bottom: 5px solid var(--gold);
+    padding: 15px 50px; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;
+  }
+
+  .logo-section { display: flex; align-items: center; gap: 15px; }
+  .logo-placeholder { 
+    width: 60px; height: 60px; background: var(--icct-red); border-radius: 12px; 
+    display: flex; align-items: center; justify-content: center; 
+    color: white; font-weight: 800; font-size: 14px; border: 2px solid var(--gold);
+  }
+
+  nav { background: var(--primary-blue); padding: 10px 50px; display: flex; gap: 10px; }
+  nav button {
+    background: transparent; border: none; padding: 10px 20px;
+    cursor: pointer; font-weight: 600; color: #fff; border-radius: 8px;
+    text-transform: uppercase; font-size: 13px; transition: 0.3s;
+  }
+  nav button:hover { background: rgba(255,255,255,0.1); color: var(--gold); }
+  nav button.active { background: var(--icct-red); color: white; }
+  .nav-exit:hover { background: #ff4d4d !important; color: white !important; }
+
+  .main-container { padding: 40px 50px; min-height: 80vh; position: relative; }
+  h1.page-title { color: var(--primary-blue); font-weight: 700; font-size: 36px; margin-bottom: 30px; position: relative; display: inline-block; }
+  h1.page-title::after { content: ''; width: 60%; height: 5px; background: var(--icct-red); position: absolute; bottom: -5px; left: 0; border-radius: 10px; }
+
+  #home-view { text-align: center; padding-top: 50px; }
+  .welcome-box { background: white; padding: 80px; border-radius: 40px; display: inline-block; box-shadow: 0 10px 30px rgba(0,0,0,0.08); border: 1px solid #d1d5db; }
+
+  #directory-section { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 30px; }
+  .student-item { 
+    background: white; padding: 25px; border-radius: 20px; 
+    text-align: center; cursor: pointer; transition: 0.4s; 
+    border: 1px solid #d1d5db; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  }
+  .student-item:hover { transform: translateY(-10px); border-color: var(--gold); }
+  .student-item img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 5px solid var(--sidebar-gray); margin-bottom: 15px; }
+
+  input, textarea { width: 95%; padding: 15px; margin-bottom: 15px; border: 2px solid #d1d5db; border-radius: 12px; font-family: inherit; outline: none; }
+  .action-btn { background: var(--primary-blue); color: white; border: none; padding: 15px 25px; border-radius: 12px; cursor: pointer; font-weight: 700; width: 100%; transition: 0.3s; }
+  .action-btn:hover { background: #003a75; }
+  .back-btn { background: #d1d5db; color: #374151; border: none; padding: 15px 25px; border-radius: 12px; cursor: pointer; font-weight: 700; width: 100%; margin-top: 10px; }
+
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0, 35, 71, 0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 1000; }
+  .modal-content { background: white; padding: 40px; border-radius: 25px; width: 450px; box-shadow: 0 25px 60px rgba(0,0,0,0.3); }
+  .confirm-box { border-top: 10px solid var(--icct-red); text-align: center; }
+
+  .clear-db-btn { background: #666; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-size: 12px; margin-bottom: 20px; }
+  .clear-db-btn:hover { background: var(--icct-red); }
+
+  .circles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; z-index: -1; pointer-events: none; }
+  .circles li { position: absolute; list-style: none; width: 20px; height: 20px; background: rgba(0, 0, 0, 0.03); animation: animate 25s linear infinite; bottom: -150px; border-radius: 50%; }
+  @keyframes animate { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; } }
+</style>
+</head>
+<body onload="loadData()">
+
+<header>
+  <div class="logo-section">
+    <div class="logo-placeholder">ICCT</div>
+    <div>
+      <div style="font-weight: 800; font-size: 26px; color: var(--primary-blue);">ICCT COLLEGES</div>
+      <div style="font-size: 13px; color: var(--icct-red); font-weight: 600;">Student Management Excellence</div>
+    </div>
+  </div>
+</header>
+
+<nav id="mainNav">
+  <button onclick="showHome()" id="nav-home" class="active">🏠 Dashboard</button>
+  <button onclick="showDirectory()" id="nav-list">📂 Students List</button>
+  <button onclick="openModal('add')">➕ Add Student</button>
+  <button onclick="openModal('update')">🔄 Update</button>
+  <button onclick="openModal('delete')">🗑️ Delete</button>
+  <button onclick="openExitModal()" class="nav-exit" style="margin-left: auto;">🚪 Exit</button>
+</nav>
+
+<div class="main-container">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+    <h1 id="page-title" class="page-title">Portal Dashboard</h1>
+    <button id="clear-btn" class="clear-db-btn" style="display: none;" onclick="clearAllData()">🧹 Clear All Records</button>
+  </div>
+
+  <div id="home-view">
+    <div class="welcome-box">
+      <h2>Welcome Back!</h2>
+      <p>Manage ICCT student records with precision and security.</p>
+    </div>
+
+    <div id="student-card" style="display: none; background: white; padding: 50px; border-radius: 30px; border: 1px solid #d1d5db; text-align: left;">
+        <div style="display: flex; gap: 50px; align-items: center;">
+          <div style="text-align: center;">
+            <img id="disp-img" src="" style="width: 200px; height: 200px; object-fit: cover; border-radius: 30px; border: 8px solid var(--sidebar-gray);">
+            <h2 id="disp-name" style="margin:20px 0 5px 0; color: var(--primary-blue);"></h2>
+            <div id="disp-year" style="color: var(--icct-red); font-weight: 700;"></div>
+          </div>
+          <div style="flex: 1; background: #f9fafb; padding: 30px; border-radius: 20px; border-left: 8px solid var(--gold);">
+            <p><strong>Course:</strong> <span id="disp-course"></span></p>
+            <p><strong>Skills:</strong> <span id="disp-skills"></span></p>
+            <p><strong>Email:</strong> <span id="disp-email"></span></p>
+            <p><strong>About:</strong> <br><span id="disp-about"></span></p>
+            <button class="back-btn" style="width: auto;" onclick="showDirectory()">← Back</button>
+          </div>
+        </div>
+    </div>
+  </div>
+  <div id="directory-section" style="display: none;"></div>
+</div>
+
+<div class="modal" id="formModal"><div class="modal-content">
+  <h3 id="modalTitle">Register Student</h3>
+  <div style="max-height: 400px; overflow-y: auto;">
+    <label>Full Name *</label><input id="fName" placeholder="Name">
+    <label>ID *</label><input id="fId" placeholder="2024-XXXX">
+    <label>Course *</label><input id="fCourse" placeholder="BSIT">
+    <label>Year *</label><input id="fYear" placeholder="1st Year">
+    <label>Email *</label><input id="fEmail" placeholder="email@icct.edu.ph">
+    <label>Skills</label><input id="fSkills" placeholder="Optional">
+    <label>Photo</label><input type="file" id="fImage" accept="image/*">
+    <label>About</label><textarea id="fAbout" placeholder="Optional"></textarea>
+  </div>
+  <button class="action-btn" onclick="saveStudent()">Save Record</button>
+  <button class="back-btn" onclick="closeModals()">Back</button>
+</div></div>
+
+<div class="modal" id="actionModal"><div class="modal-content" style="text-align: center;">
+  <h3 id="actionTitle">SEARCH FOR RECORD</h3>
+  <p style="font-size: 13px; color: #666;">Enter the full name of the student you want to find.</p>
+  <input id="actionName" placeholder="Example: Juan Dela Cruz">
+  <button class="action-btn" id="actionBtn">Search Record</button>
+  <button class="back-btn" onclick="closeModals()">Cancel</button>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="modal-content confirm-box">
+  <div style="font-size: 50px;">⚠️</div><h3 id="confirmTitle">ARE YOU SURE?</h3><p id="confirmText"></p>
+  <button class="action-btn" style="background: var(--icct-red);" id="confirmOkBtn">YES, PROCEED</button>
+  <button class="back-btn" onclick="closeModals()">NO, CANCEL</button>
+</div></div>
+
+<div class="modal" id="errorModal"><div class="modal-content confirm-box" style="border-color: var(--gold);">
+  <h2 id="errorTitle">Notice</h2><p id="errorMessage"></p><button class="action-btn" onclick="closeModals()">OK</button>
+</div></div>
+
+<ul class="circles"><li></li><li></li><li></li><li></li><li></li></ul>
+
+<script>
+  let students = [];
+  let updateIndex = null;
+  const defaultImg = "https://via.placeholder.com/150";
+
+  function saveData() { localStorage.setItem('icct_students', JSON.stringify(students)); }
+  function loadData() { 
+    const saved = localStorage.getItem('icct_students');
+    if (saved) {
+      students = JSON.parse(saved);
+    }
+  }
+
+  function processAction(mode) {
+    const nameInput = document.getElementById('actionName').value.trim().toLowerCase();
+    const idx = students.findIndex(s => s.name.toLowerCase() === nameInput);
+    
+    if(idx === -1) { 
+      showError("STUDENT NOT FOUND", "No record found for '" + nameInput + "'. Please check the spelling."); 
+      return; 
+    }
+
+    if(mode === 'delete') {
+      document.getElementById('actionModal').style.display = 'none';
+      openConfirm("DELETE RECORD", "Record for " + students[idx].name + " found. Are you sure you want to delete this permanently?", () => {
+        students.splice(idx, 1);
+        saveData();
+        closeModals();
+        showDirectory();
+      });
+    } else {
+      updateIndex = idx;
+      fillForm(students[idx]);
+      document.getElementById('actionModal').style.display = 'none';
+      document.getElementById('modalTitle').innerText = "Update Record";
+      document.getElementById('formModal').style.display = 'flex';
+    }
+  }
+
+  function openModal(mode) {
+    if(mode === 'add') {
+      updateIndex = null; clearForm();
+      document.getElementById('modalTitle').innerText = "Register New Student";
+      document.getElementById('formModal').style.display = 'flex';
+    } else {
+      document.getElementById('actionTitle').innerText = mode === 'delete' ? "SEARCH TO DELETE" : "SEARCH TO UPDATE";
+      document.getElementById('actionModal').style.display = 'flex';
+      document.getElementById('actionName').value = "";
+      document.getElementById('actionBtn').onclick = () => processAction(mode);
+    }
+  }
+
+  function showHome() {
+    setActiveNav('nav-home');
+    document.getElementById('page-title').innerText = "Portal Dashboard";
+    document.getElementById('home-view').style.display = 'block';
+    document.getElementById('directory-section').style.display = 'none';
+    document.getElementById('student-card').style.display = 'none';
+    document.getElementById('clear-btn').style.display = 'none';
+    document.querySelector('.welcome-box').style.display = 'inline-block';
+  }
+
+  function showDirectory() {
+    setActiveNav('nav-list');
+    document.getElementById('page-title').innerText = "Students Directory";
+    document.getElementById('home-view').style.display = 'none';
+    document.getElementById('clear-btn').style.display = (students.length > 0) ? 'block' : 'none';
+    const dir = document.getElementById('directory-section');
+    dir.style.display = 'grid';
+    dir.innerHTML = students.length === 0 ? "<div style='grid-column: 1/-1; text-align:center; padding: 80px;'>No records found in the database.</div>" : "";
+    students.forEach((s) => {
+      const div = document.createElement('div');
+      div.className = 'student-item';
+      div.innerHTML = `<img src="${s.photo || defaultImg}"><h3>${s.name}</h3><p>${s.id}</p>`;
+      div.onclick = () => displayStudent(s);
+      dir.appendChild(div);
+    });
+  }
+
+  function saveStudent() {
+    // --- RESTORED VALIDATION LOGIC ---
+    const required = ['fName', 'fId', 'fCourse', 'fYear', 'fEmail'];
+    let hasError = false;
+
+    required.forEach(id => {
+      if (!document.getElementById(id).value.trim()) {
+        hasError = true;
+      }
+    });
+
+    if (hasError) {
+      showError("INCOMPLETE FORM", "Please fill in all required fields marked with an asterisk (*).");
+      return;
+    }
+    // ---------------------------------
+
+    const data = {
+      name: document.getElementById('fName').value, 
+      id: document.getElementById('fId').value,
+      course: document.getElementById('fCourse').value, 
+      year: document.getElementById('fYear').value,
+      email: document.getElementById('fEmail').value, 
+      skills: document.getElementById('fSkills').value,
+      about: document.getElementById('fAbout').value,
+      photo: updateIndex !== null ? students[updateIndex].photo : ""
+    };
+
+    const file = document.getElementById('fImage').files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => { data.photo = e.target.result; finalizeSave(data); };
+      reader.readAsDataURL(file);
+    } else { finalizeSave(data); }
+  }
+
+  function finalizeSave(data) {
+    if(updateIndex !== null) students[updateIndex] = data;
+    else students.push(data);
+    saveData(); closeModals(); showDirectory();
+  }
+
+  function openExitModal() {
+    openConfirm("EXIT SYSTEM", "The portal will close. All your records have been saved.", () => {
+      document.body.innerHTML = "<div style='height:100vh; display:flex; align-items:center; justify-content:center; background:var(--primary-blue); color:white; font-size: 20px; text-align:center;'>System Closed. <br>All student data is securely saved in your browser memory.</div>";
+    });
+  }
+
+  function clearAllData() {
+    openConfirm("RESET ALL", "This will wipe ALL records from the browser memory. Are you sure?", () => {
+      students = []; saveData(); closeModals(); showDirectory();
+    });
+  }
+
+  function showError(t, m) { 
+    document.getElementById('errorTitle').innerText = t; 
+    document.getElementById('errorMessage').innerText = m; 
+    document.getElementById('errorModal').style.display = 'flex'; 
+  }
+
+  function openConfirm(t, x, a) { 
+    document.getElementById('confirmTitle').innerText = t; 
+    document.getElementById('confirmText').innerText = x; 
+    document.getElementById('confirmOkBtn').onclick = a; 
+    document.getElementById('confirmModal').style.display = 'flex'; 
+  }
+
+  function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+  
+  function clearForm() { 
+    document.querySelectorAll('#formModal input, #formModal textarea').forEach(i => i.value = ""); 
+    document.getElementById('fImage').value = ""; 
+  }
+
+  function fillForm(s) { 
+    document.getElementById('fName').value = s.name; document.getElementById('fId').value = s.id;
+    document.getElementById('fCourse').value = s.course; document.getElementById('fYear').value = s.year;
+    document.getElementById('fEmail').value = s.email; document.getElementById('fSkills').value = s.skills;
+    document.getElementById('fAbout').value = s.about;
+  }
+
+  function setActiveNav(id) { 
+    document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active')); 
+    document.getElementById(id).classList.add('active'); 
+  }
+
+  function displayStudent(s) {
+    document.getElementById('directory-section').style.display = 'none'; 
+    document.getElementById('home-view').style.display = 'block';
+    document.querySelector('.welcome-box').style.display = 'none'; 
+    document.getElementById('student-card').style.display = 'block';
+    document.getElementById('disp-name').innerText = s.name; 
+    document.getElementById('disp-year').innerText = s.year;
+    document.getElementById('disp-course').innerText = s.course; 
+    document.getElementById('disp-skills').innerText = s.skills || "N/A";
+    document.getElementById('disp-email').innerText = s.email; 
+    document.getElementById('disp-about').innerText = s.about || "No information provided.";
+    document.getElementById('disp-img').src = s.photo || defaultImg;
+  }
+</script>
+</body>
+</html>
